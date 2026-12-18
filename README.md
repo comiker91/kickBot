@@ -12,21 +12,26 @@ To develop i used Python 3.9.13 the packages used are:
 
 
 ## Installation
-To install and use the code you have to install the requiremeints.txt via pip
+To install and use the code you have to install the requirements.txt via pip
+
+    pip install -r requirements.txt
 
 
 ## Usage
 
+The chatroom is no longer hardcoded. Set **one** of these environment variables:
 
-In the firtst commit you have to change the chatroom you want to connect. You do this in the *src/client/baseclient.py*. 
-In this file is the Chatroom ID hardcoded in line 29. Just change it to whatever you need. 
+| Variable | Meaning |
+|--|--|
+| `KICK_CHATROOM_ID` | numeric chatroom ID (`chatroom.id` from `https://kick.com/api/v2/channels/USERNAME`) |
+| `KICK_CHANNEL` | channel slug, the chatroom ID is resolved automatically |
 
-To get the ID of the chatroom you have to call the Kick API URL:
+    KICK_CHANNEL=xqc python main.py
 
-> https://kick.com/api/v1/channels/USERNAME
-
-In the json response you can find the chatroom ID.
-
+Kick moved its chat to new Pusher credentials (the 2023 key `eb1d5f283081a78b932c` is dead, see issue #1).
+The client now fetches the current app key and cluster at start from
+`https://web.kick.com/api/v1/realtime/connection` and subscribes to `chatrooms.<id>.v2`.
+Optional overrides: `KICK_PUSHER_KEY`, `KICK_PUSHER_CLUSTER`.
 
 To use the client you have to create a BaseClient (*main.py*):
 
@@ -54,8 +59,9 @@ Description the Classes
 | message | message send |
 | messageID | ID of the message |
 | messagecontent | the message of the user |
-| role | role of the sender |
+| role | role of the sender (`broadcaster`/`moderator` badge in v2) |
 | isMod | bool sender is mod or not |
+| username | sender username (v2) |
 | chatroom_id | id of the chatroom |
 | created_at | date send the message |
 
@@ -67,3 +73,8 @@ Unused
 |replied_to|replay to message|
 |link_preview|preview of a link|
 |optional_message|Unknow|
+
+
+## Tests
+
+    python -m unittest discover -s tests -t . -v
